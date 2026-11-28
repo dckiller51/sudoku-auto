@@ -1,5 +1,13 @@
 # Sudoku Auto — solveur pour Microsoft Sudoku
 
+[![Release](https://img.shields.io/github/v/release/dckiller51/sudoku-auto?label=version)](https://github.com/dckiller51/sudoku-auto/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/dckiller51/sudoku-auto/total?label=t%C3%A9l%C3%A9chargements&color=brightgreen)](https://github.com/dckiller51/sudoku-auto/releases)
+[![Build](https://github.com/dckiller51/sudoku-auto/actions/workflows/build.yml/badge.svg)](https://github.com/dckiller51/sudoku-auto/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/github/license/dckiller51/sudoku-auto)](LICENSE)
+![Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?logo=windows&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-blueviolet)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Offrez--moi%20un%20caf%C3%A9-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/dckiller)
+
 [English](README.md)
 
 Sudoku Auto lit la grille affichée dans **Microsoft Sudoku** (Windows) et vous
@@ -97,7 +105,7 @@ du montant de votre choix, sur Ko-fi : **https://ko-fi.com/dckiller** ☕
   lancés par GitHub ; en local : `python -m pytest tests`).
 - **Sur GitHub** : le workflow `.github/workflows/build.yml` fabrique l'exe à
   chaque push (onglet *Actions*) et l'attache à une *Release* pour chaque tag
-  `v*` (ex. `git tag v1.1.0 && git push --tags`).
+  `v*` (ex. `git tag v1.1.1 && git push --tags`).
 - **Sans exe** : `Lancer sans exe.bat` (Python requis).
 
 ## Développement

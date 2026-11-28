@@ -233,8 +233,13 @@ def _border_strength(gray: np.ndarray, e) -> float:
         y = (r + 1) * CELL
         strip = gray[y - CELL // 8:y + CELL // 8, c * CELL + m:(c + 1) * CELL - m]
         prof = strip.mean(1)
-    base = np.median(np.concatenate([prof[:3], prof[-3:]]))
-    return float(np.clip(np.abs(prof - base) - 6, 0, None).sum())
+    # A border is a line darker (or lighter, on dark themes) than BOTH cells
+    # it separates. Comparing with each side separately ignores a change of
+    # background (cells highlighted in grey by the game, selected row/box).
+    left, right = float(np.median(prof[:3])), float(np.median(prof[-3:]))
+    dark = np.clip(min(left, right) - prof - 6, 0, None).sum()
+    light = np.clip(prof - max(left, right) - 6, 0, None).sum()
+    return float(max(dark, light))
 
 
 def regions_by_borders(warped: np.ndarray) -> Optional[List[List[int]]]:
@@ -655,11 +660,17 @@ def selected_cell(warped: np.ndarray):
     """The cell the game shows as selected (the most yellow one), or None when
     no cell stands out (no selection, or a theme that marks it differently)."""
     gbg, _ = grid_background(warped)
+    bgs = {(r, c): cell_background(warped, r, c, gbg) for r in range(9) for c in range(9)}
+    # A clearly yellow cell wins on yellowness alone: cells the game greys
+    # out (every copy of the selected digit) must not compete with it.
+    yellow_only = max(float(bg[2]) - 128 for bg in bgs.values()) > 20
     best, score, runner = None, 0.0, 0.0
     for r in range(9):
         for c in range(9):
-            bg = cell_background(warped, r, c, gbg)
-            v = float((bg[2] - 128) + 0.3 * max(0.0, gbg[0] - bg[0]))
+            bg = bgs[(r, c)]
+            v = float(bg[2] - 128)
+            if not yellow_only:
+                v += 0.3 * max(0.0, float(gbg[0]) - float(bg[0]))
             if v > score:
                 best, score, runner = (r, c), v, score
             elif v > runner:

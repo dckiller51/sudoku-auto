@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 from simulator import FakeGame  # noqa: E402
 from sudoku_auto.game import choose_move, ice_score, play  # noqa: E402
 from sudoku_auto.solver import STANDARD_REGIONS, count_solutions, format_grid, solve  # noqa: E402
-from sudoku_auto.vision import read_sudoku  # noqa: E402
+from sudoku_auto.vision import read_sudoku, selected_cell  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 
@@ -56,6 +56,20 @@ def test_real_microsoft_sudoku(name):
                  if (r, c) not in rd.ice and fd[r][c] != rd.digits[r][c]]
         assert len(wrong) <= 1, wrong
 
+
+
+def test_irregular_with_highlighted_cells():
+    """Windowed game, digit 3 highlighted in dark grey everywhere, the
+    selected cell's row and box tinted grey, pad buttons with remaining
+    counts: the boxes must still come from the borders, not the greys."""
+    rd = read_sudoku(cv2.imread(os.path.join(DATA, "irregular-highlighted.jpg")))
+    assert rd.region_method == "borders"
+    assert format_grid(rd.digits).replace(" ", "") == (
+        "678..3...\n.298..5..\n.84.6..3.\n9135246.8\n.62.58..9\n"
+        ".3521.8..\n.5.4..783\n8.7..9..1\n79.3.5412")
+    assert count_solutions(rd.digits, rd.regions) == 1
+    assert rd.digit_method == "pad" and rd.pad_selected is None
+    assert selected_cell(rd.warped) == (3, 2)
 
 @pytest.mark.parametrize("scale", [1.8, 2.76])
 @pytest.mark.parametrize("name", ["theme-symbols", "icebreaker", "irregular-1"])
